@@ -1,5 +1,11 @@
 // @ts-nocheck
-import React, { type ReactNode, Suspense, useRef, useMemo } from "react";
+import React, {
+  type ReactNode,
+  Suspense,
+  useRef,
+  useMemo,
+  ReactElement,
+} from "react";
 import { useFrame } from "@react-three/fiber";
 import {
   Environment as DreiEnvironment,
@@ -36,29 +42,54 @@ import type { ThreeProps } from "./catalog";
 // Helpers
 // =============================================================================
 
+/**
+ * A 3D Vector represented as [x, y, z].
+ * @property {number} x - horizontal (x- ) axis (left and right),
+ * @property {number} y - vertical (y- ) axis (up and down),
+ * @property {number} z - depth axis (z- ) (forwards and backwards)
+ */
 type Vec3 = [number, number, number];
 
-const DEFAULT_POS: Vec3 = [0, 0, 0];
-const DEFAULT_ROT: Vec3 = [0, 0, 0];
-const DEFAULT_SCALE: Vec3 = [1, 1, 1];
+const DEFAULT_POS: Vec3 = [0, 0, 0]; // Default Position Vector
+const DEFAULT_ROT: Vec3 = [0, 0, 0]; // Default Rotation Vector
+const DEFAULT_SCALE: Vec3 = [1, 1, 1]; // Default Scale Vector
 
+/**
+ * Returns the given position vector or returns the default position vector of [0, 0, 0].
+ * @param {Vec3 | null | undefined} v Standard [x, y, z] vector OR null / undefined
+ * @returns {Vec3}
+ */
 function pos(v: Vec3 | null | undefined): Vec3 {
   return v ?? DEFAULT_POS;
 }
-
+/**
+ * Returns given rotation vector or returns the default rotation vector of [0, 0, 0].
+ * @param {Vec3 | null | undefined} v Standard [x, y, z] vector OR null / undefined
+ * @returns {Vec3}
+ */
 function rot(v: Vec3 | null | undefined): Vec3 {
   return v ?? DEFAULT_ROT;
 }
-
+/**
+ * Returns given scale vector or returns the default scale vector of [1, 1, 1].
+ * @param {Vec3 | null | undefined} v Standard [x, y, z] vector OR null / undefined
+ * @returns {Vec3}
+ */
 function scl(v: Vec3 | null | undefined): Vec3 {
   return v ?? DEFAULT_SCALE;
 }
 
+/**
+ * Material resolver for a Box. Applies default material if given material
+ * is undefined, null or only partially specified.
+ * @param {ThreeProps<"Box">["material"] | null | undefined} material
+ * @returns {ReactElement}
+ */
 function MaterialComponent({
   material,
 }: {
   material: ThreeProps<"Box">["material"] | null | undefined;
-}) {
+}): ReactElement {
   if (!material) return <meshStandardMaterial />;
   return (
     <meshStandardMaterial
